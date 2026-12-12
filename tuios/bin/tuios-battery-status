@@ -1,0 +1,17 @@
+#!/bin/sh
+# tuios-battery-status — dock cell: green on AC, else blue >=40% (fixed RGB, independent of the palette), orange 20-39%, red <20%. Hidden with no battery.
+GREEN="38;2;80;220;120"; BLUE="38;2;110;160;255"; ORANGE="38;2;255;170;60"; RED="38;2;255;95;95"
+d=/sys/class/power_supply/BAT0
+[ -r "$d/capacity" ] || exit 0
+cap=$(cat "$d/capacity"); st=$(cat "$d/status")
+if [ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 1 ] || [ "$st" = Charging ] || [ "$st" = Full ]; then col=$GREEN; icon=󰂄
+elif [ "$cap" -ge 40 ]; then col=$BLUE
+elif [ "$cap" -ge 20 ]; then col=$ORANGE
+else col=$RED; fi
+if [ "$col" != "$GREEN" ]; then
+  if [ "$cap" -ge 80 ]; then icon=󰁹
+  elif [ "$cap" -ge 50 ]; then icon=󰁾
+  elif [ "$cap" -ge 20 ]; then icon=󰁻
+  else icon=󰁺; fi
+fi
+printf "\033[%sm%s %s%%\033[0m" "$col" "$icon" "$cap"

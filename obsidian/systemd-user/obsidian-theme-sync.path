@@ -1,0 +1,13 @@
+[Unit]
+Description=Re-apply the wallpaper theme to Obsidian vaults when the vault list changes
+
+[Path]
+# Obsidian rewrites obsidian.json whenever a vault is created/opened. A new
+# vault ships an empty appearance.json (default theme); obsidian-theme-apply
+# discovers EVERY vault, copies the rendered snippet in and enables it. Fire
+# that on vault-list change so a freshly-created vault gets the wallpaper
+# palette automatically, without a manual re-render or a wallpaper switch.
+PathModified=%h/.config/obsidian/obsidian.json
+
+[Install]
+WantedBy=graphical-session.target

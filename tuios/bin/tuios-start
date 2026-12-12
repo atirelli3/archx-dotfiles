@@ -1,0 +1,17 @@
+#!/bin/sh
+# tuios-start [session]: attach. The default session "main" gets workspaces
+# 1:home (free) 2:work (nvim) 3:tool (spf) the first time it is created; any
+# other session name is created plain, with no named workspaces or default app.
+command -v tuios >/dev/null 2>&1 || exec "${SHELL:-/bin/sh}"
+s=${1:-main}
+if ! tuios ls --json 2>/dev/null | grep -q "\"name\": \"$s\""; then
+  tuios new "$s" --detach >/dev/null || exec "${SHELL:-/bin/sh}"
+  if [ "$s" = main ]; then
+    tuios new-window tool --session "$s" --workspace 3 --no-focus -- spf >/dev/null
+    tuios new-window work --session "$s" --workspace 2 --no-focus -- nvim >/dev/null
+    tuios set-workspace-name 1 home --session "$s"
+    tuios set-workspace-name 2 work --session "$s"
+    tuios set-workspace-name 3 tool --session "$s"
+  fi
+fi
+[ -n "$TUIOS_START_NOATTACH" ] || exec tuios attach "$s"

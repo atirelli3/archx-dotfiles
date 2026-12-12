@@ -1,0 +1,7 @@
+#!/bin/sh
+# tuios-ssh-status — dock cell: is the OpenSSH server up?
+if systemctl is-active --quiet sshd.service; then
+  printf '\033[38;2;80;220;120m\xf3\xb0\xa3\x80 SSH on\033[0m'
+else
+  printf '\033[38;2;255;95;95m\xf3\xb0\xa3\x80 SSH off\033[0m'
+fi

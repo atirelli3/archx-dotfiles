@@ -1,0 +1,40 @@
+# ── Font ─────────────────────────────────────────────────
+# JetBrainsMono NF; ghostty's built-in Symbols Nerd Font fallback covers the
+# glyphs its patch misses (e.g. U+F432, the starship character symbol).
+font-family = "JetBrainsMono Nerd Font"
+
+# ── Theme ────────────────────────────────────────────────
+# Wallpaper-driven: the archx ghostty template renders
+# ~/.config/ghostty/themes/noctalia on every theme change; ghostty
+# re-reads it on SIGUSR2. Swap in any of `ghostty +list-themes` to opt out.
+theme = noctalia
+
+# ── Window ───────────────────────────────────────────────
+window-decoration = false
+window-padding-x = 10
+window-padding-y = 10
+window-padding-balance = true
+background-opacity = 0.92
+confirm-close-surface = false
+
+# ── Cursor ───────────────────────────────────────────────
+# Blink OFF: a blinking cursor forces a terminal redraw ~2x/second for as long
+# as the window is focused, even at an idle prompt with nobody typing, and each
+# redraw drags the compositor through a transparent surface. A solid block is
+# at least as easy to locate and costs zero frames at rest.
+cursor-style-blink = false
+
+# ── Custom cursor shader: Kitty-like trail ──────────────
+# Source: github.com/sahaj-b/ghostty-cursor-shaders (cursor_tail.glsl).
+# Path is resolved relative to ~/.config/ghostty/.
+custom-shader = shaders/cursor_tail.glsl
+
+# ── Behaviour ────────────────────────────────────────────
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+clipboard-read = allow
+
+# ── Launch tuios on every new surface ─────────────────────
+# tuios with no args attaches the "main" session (workspaces home/work/tool),
+# creating it the first time — see ~/.local/bin/tuios-start.
+command = shell:~/.local/bin/tuios-start

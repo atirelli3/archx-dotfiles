@@ -1,0 +1,280 @@
+# ── History ───────────────────────────────────────────────
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+mkdir -p "${HISTFILE:h}" "$XDG_CACHE_HOME/zsh"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
+setopt INC_APPEND_HISTORY SHARE_HISTORY
+
+# ── Completions ───────────────────────────────────────────
+_zcompdump="$XDG_CACHE_HOME/zsh/zcompdump"
+autoload -Uz compinit
+if () { setopt local_options extended_glob; [[ -n "$1"(#qN.mh+24) ]] } "$_zcompdump"; then
+  compinit -d "$_zcompdump"
+else
+  compinit -C -d "$_zcompdump"
+fi
+[[ -s "$_zcompdump.zwc" && "$_zcompdump.zwc" -nt "$_zcompdump" ]] || zcompile -R -- "$_zcompdump.zwc" "$_zcompdump"
+unset _zcompdump
+zstyle ':completion:*' menu no
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# ── Plugins (load order matters) ──────────────────────────
+source /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh
+
+export DEJA_CYCLE_KEY='^N'
+export GPG_TTY=$TTY
+if command -v deja >/dev/null; then
+  if [[ -r "${XDG_DATA_HOME:-$HOME/.local/share}/deja/init.zsh" ]]; then
+    source "${XDG_DATA_HOME:-$HOME/.local/share}/deja/init.zsh"
+  else
+    eval "$(deja init zsh)"
+  fi
+fi
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+source /usr/share/zsh/plugins/zsh-sudo/sudo.plugin.zsh
+source /usr/share/doc/pkgfile/command-not-found.zsh
+
+# ── fzf ───────────────────────────────────────────────────
+source /usr/share/fzf/key-bindings.zsh 2>/dev/null
+export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border"
+
+# ── Keybinds ──────────────────────────────────────────────
+bindkey -e
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^H' backward-kill-word
+
+# ── Aliases: file listing (eza) ───────────────────────────
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -lah --icons --group-directories-first --git'
+alias la='eza -a --icons --group-directories-first'
+alias lt='eza --tree --level=3 --icons --group-directories-first'
+alias ltt='eza --tree --level=5 --icons --git-ignore'
+alias lg='eza -lah --icons --git --group-directories-first --sort=modified'
+alias llsz='eza -lah --icons --git --group-directories-first --sort=size --total-size'
+
+# ── Aliases: viewers / editors ────────────────────────────
+alias cat='bat --paging=never'
+alias less='bat --paging=always'
+alias vim='nvim'
+alias vi='nvim'
+alias top='btop'
+alias ff='fastfetch'
+alias y='spf'
+
+# ── Aliases: navigation ───────────────────────────────────
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+alias -- -='cd -'                    # toggle previous dir
+alias cdr='cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"'  # repo root
+
+# ── Aliases: ripgrep / fd ─────────────────────────────────
+alias gri='rg -i'                    # case-insensitive
+alias grl='rg -l'                    # list matching files only
+alias grc='rg --count'               # match counts
+alias grh='rg --hidden --no-ignore'  # search everywhere
+alias f='fd'                         # quick fd
+alias fa='fd --hidden --no-ignore'   # all files
+alias fe='fd --type x'               # executables
+
+# ── Aliases: git (short forms) ────────────────────────────
+alias g='git'
+alias gs='git status -sb'
+alias gss='git status'
+alias ga='git add'
+alias gaa='git add -A'
+alias gap='git add -p'
+alias gc='git commit -v'
+alias gcm='git commit -m'
+alias gca='git commit --amend --no-edit'
+alias gcae='git commit --amend'
+alias gsw='git switch'
+alias gswc='git switch -c'
+alias gb='git branch'
+alias gbd='git branch -d'
+alias gbD='git branch -D'
+alias gd='git diff'
+alias gds='git diff --staged'
+alias gdw='git diff --word-diff'
+alias gl='git log --oneline --graph'
+alias gp='git push'
+alias gpl='git pull'
+alias gpf='git push --force-with-lease'
+alias gf='git fetch --all --prune'
+alias gst='git stash'
+alias gstp='git stash pop'
+alias grb='git rebase'
+alias grbi='git rebase -i'
+alias grbc='git rebase --continue'
+alias grba='git rebase --abort'
+alias gcp='git cherry-pick'
+alias gw='git worktree'
+alias glg='lazygit'
+
+# ── Aliases: GitHub CLI (gh) + GitLab (glab) ──────────────
+alias ghp='gh pr'
+alias ghpl='gh pr list'
+alias ghpv='gh pr view --web'
+alias ghpc='gh pr create --web'
+alias ghi='gh issue'
+alias ghil='gh issue list'
+alias ghr='gh repo'
+alias ghrc='gh repo clone'
+alias ghv='gh repo view --web'
+alias glp='glab mr'
+alias glpl='glab mr list'
+alias glpc='glab mr create'
+
+# ── Aliases: pacman / paru / cachyos repos ────────────────
+alias spy='paru -S'
+alias spr='paru -R'
+alias sprs='paru -Rns'              # remove + orphans + skip configs
+alias sps='paru -Ss'
+alias spi='paru -Si'
+alias spq='pacman -Q | fzf'
+alias spqi='pacman -Qi'
+alias spqo='pacman -Qdt'            # orphans
+alias spmirror='sudo cachyos-rate-mirrors'
+
+# ── Aliases: systemd ──────────────────────────────────────
+alias sc='sudo systemctl'
+alias scu='systemctl --user'
+alias scs='systemctl status'
+alias scus='systemctl --user status'
+alias scr='sudo systemctl restart'
+alias scur='systemctl --user restart'
+alias sce='sudo systemctl enable --now'
+alias scue='systemctl --user enable --now'
+alias scd='sudo systemctl disable --now'
+alias scud='systemctl --user disable --now'
+alias jc='journalctl'
+alias jcu='journalctl --user'
+alias jcf='sudo journalctl -fxe'
+alias jcb='sudo journalctl -b'
+alias jct='sudo journalctl --since today'
+alias jcerr='sudo journalctl -p err -b'
+
+# ── Aliases: docker / compose ─────────────────────────────
+alias d='docker'
+alias dps='docker ps'
+alias dpa='docker ps -a'
+alias di='docker images'
+alias dex='docker exec -it'
+alias dlg='docker logs -f'
+alias dprune='docker system prune -af --volumes'
+alias dc='docker compose'
+alias dcu='docker compose up -d'
+alias dcd='docker compose down'
+alias dcl='docker compose logs -f'
+alias dcr='docker compose restart'
+alias lzd='lazydocker'
+
+# ── Aliases: virsh / virt-manager ─────────────────────────
+alias vsh='virsh'
+alias vshl='virsh list --all'
+alias vshs='virsh start'
+alias vshd='virsh shutdown'
+
+# ── Aliases: NetworkManager / IP ──────────────────────────
+alias ipa='ip -c -br addr'
+alias ipr='ip -c route'
+alias ipl='ip -c link'
+alias ports='ss -tulpn'
+alias myip='curl -s ifconfig.me'
+
+# ── Aliases: misc productivity ────────────────────────────
+alias h='history'
+alias hgrep='history | rg'
+alias mkdir='mkdir -pv'
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+alias df='duf'
+alias du='dust'
+alias ps='procs'
+alias path='print -l $path'
+alias reload='exec zsh'
+alias zshrc='${EDITOR} $ZDOTDIR/.zshrc'
+alias zshenv='${EDITOR} $ZDOTDIR/.zshenv'
+alias nvimconf='${EDITOR} ~/.config/nvim'
+alias umbrielconf='${EDITOR} ~/.config/umbriel/config.toml'
+alias clip='wl-copy'
+alias clipp='wl-paste'
+alias o='xdg-open'
+alias extract='bsdtar -xf'
+alias vault='cd "$(xdg-user-dir DOCUMENTS)/Obsidian/main"'
+
+# ── Aliases: pass (UNIX password store) ───────────────────
+alias p='pass'
+alias pg='pass generate'             # pass generate <name> <len>
+alias pe='pass edit'
+alias pf='pass find'
+alias pls='pass ls'
+
+# ── Aliases: zoxide ───────────────────────────────────────
+alias bd='builtin cd'
+
+# ── Functions: helpers ────────────────────────────────────
+mkcd() { mkdir -p "$1" && cd "$1" || return; }
+
+set-wallpaper() { noctalia msg wallpaper-set "${1:A}"; }
+
+gclone() {
+  local dir
+  dir=$(basename "$1" .git)
+  git clone "$@" && cd "$dir" || return
+}
+
+fglog() {
+  git log --graph --color=always \
+      --format="%C(auto)%h%d %s %C(black)%C(bold)%cr" "$@" \
+    | fzf --ansi --no-sort --reverse --tiebreak=index \
+        --bind "ctrl-y:execute-silent(echo {} | grep -o '[a-f0-9]\{7,\}' | head -1 | wl-copy)+abort" \
+        --preview "echo {} | grep -o '[a-f0-9]\{7,\}' | head -1 | xargs -I% git show --color=always %"
+}
+
+up() {
+  paru -Syu --noconfirm \
+    && command -v mise >/dev/null && mise upgrade --bump \
+    ; command -v tldr >/dev/null && tldr --update
+}
+
+weather() { curl -s "https://wttr.in/${1:-}?2Fq" ; }
+
+# ── clear override: also drop kitty graphics ─────────────────────
+clear() {
+  printf $'\e_Ga=d\e\\'
+  command clear
+}
+
+# ── fastfetch on shell start (minimal mode) ───────────────
+if [[ $- == *i* ]] && command -v fastfetch >/dev/null && [[ -t 1 ]]; then
+  fastfetch 2>/dev/null
+fi
+
+# ── Cached tool inits (mise, direnv, starship) ────────────
+# _zcache <name> <cmd> [args…] — source the command's output, cached until the binary is newer.
+_zcache() {
+  local f=$XDG_CACHE_HOME/zsh/init-$1.zsh bin=${commands[$2]}
+  [[ -n $bin ]] || return 0
+  shift
+  if [[ ! -s $f || $f -ot $bin ]]; then
+    "$@" >| $f.new 2>/dev/null && mv -f $f.new $f || rm -f $f.new
+  fi
+  [[ -s $f ]] && source $f
+  return 0
+}
+
+_zcache mise   mise   activate zsh
+_zcache direnv direnv hook     zsh
+
+# ── Starship prompt ───────────────────────────────────────
+_zcache starship starship init zsh
+
+# ── Local drop-ins, then zoxide ───────────────────────────
+for f in "${ZDOTDIR:-$HOME}"/.zshrc.d/*.zsh(N); do source "$f"; done
+_zcache zoxide-cd zoxide init zsh --cmd cd

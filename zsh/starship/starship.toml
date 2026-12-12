@@ -1,0 +1,64 @@
+# Wallpaper palette: the [palettes.noctalia] block at the bottom is rewritten
+# between the NOCTALIA STARSHIP PALETTE markers on every theme change by the
+# archx starship template and the archx `starship-theme-apply` hook.
+# Styles must use NAMED colors —
+# indexed (fg:252) or hex would ignore the palette entirely.
+palette = "noctalia"
+format = """
+($cmd_duration [|](fg:outline) )[](fg:primary_container)[󰣇](bg:primary_container fg:on_primary_container)[](fg:primary_container) $username$hostname [→](fg:outline) $directory$git_branch
+  $character"""
+
+[character]
+success_symbol = "[ ](bold fg:bright-black)"
+error_symbol = "[ ](bold fg:bright-black)"
+
+[git_branch]
+symbol = "󰘬"
+truncation_length = 12
+truncation_symbol = ""
+format = " 󰜥 [](bold fg:secondary)[$symbol $branch(:$remote_branch)](fg:on_secondary bg:secondary)[ ](bold fg:secondary)"
+
+[hostname]
+ssh_only = false
+format = "[@](fg:outline)[$hostname](bold fg:tertiary)"
+
+[username]
+style_user = "bold fg:primary"
+style_root = "bold fg:err"
+format = "[$user]($style)"
+show_always = true
+
+[directory]
+home_symbol = " "
+style = "bg:primary fg:on_primary"
+# Current folder name only — no parent path, no truncation prefix.
+truncation_length = 1
+format = '[](bold fg:primary)[󰉋  $path]($style)[](bold fg:primary)'
+
+[directory.substitutions]
+"Desktop" = "  "
+"Documents" = "  "
+"Downloads" = "  "
+"Music" = " 󰎈 "
+"Pictures" = "  "
+"Videos" = "  "
+"GitHub" = " 󰊤 "
+
+[cmd_duration]
+min_time = 0
+format = '[](bold fg:surface_variant)[󰪢 $duration](bold bg:surface_variant fg:text)[](bold fg:surface_variant)'
+
+# >>> NOCTALIA STARSHIP PALETTE >>>
+[palettes.noctalia]
+primary                = "#7aa2f7"
+on_primary             = "#1d202f"
+primary_container      = "#3b4261"
+on_primary_container   = "#c0caf5"
+secondary              = "#bb9af7"
+on_secondary           = "#1d202f"
+tertiary               = "#e0af68"
+err                    = "#f7768e"
+surface_variant        = "#292e42"
+outline                = "#565f89"
+text                   = "#c0caf5"
+# <<< NOCTALIA STARSHIP PALETTE <<<

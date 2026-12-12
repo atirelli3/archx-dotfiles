@@ -1,0 +1,5 @@
+#!/bin/sh
+# chrome-headless-shell for vellum.nvim with its sandbox: drops --no-sandbox, runs the newest prewarmed browser.
+for a; do shift; [ "$a" = --no-sandbox ] || set -- "$@" "$a"; done
+for b in "$PUPPETEER_CACHE_DIR"/chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell; do :; done
+exec "$b" "$@"

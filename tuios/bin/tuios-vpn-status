@@ -1,0 +1,6 @@
+#!/bin/sh
+# tuios-vpn-status — dock cell: green when a WireGuard/OpenVPN tunnel interface exists, else dim "off".
+t=$(ip -o link show type wireguard 2>/dev/null; ip -o link show type tun 2>/dev/null)
+name=$(printf "%s" "$t" | sed -n "1s/^[0-9]*: \\([^:@]*\\).*/\\1/p")
+if [ -n "$name" ]; then printf "\033[38;2;80;220;120m󰖂 %s\033[0m" "$name"
+else printf "\033[90m󰖂 off\033[0m"; fi

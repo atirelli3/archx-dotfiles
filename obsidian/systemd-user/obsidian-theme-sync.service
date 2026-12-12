@@ -1,0 +1,6 @@
+[Unit]
+Description=Apply the rendered wallpaper theme to Obsidian vaults
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/obsidian-theme-apply
