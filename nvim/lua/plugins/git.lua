@@ -17,6 +17,9 @@ return {
       {
         "<leader>D",
         function()
+          if vim.fn.executable("lazydocker") ~= 1 then
+            return vim.notify("lazydocker not installed", vim.log.levels.WARN)
+          end
           Snacks.terminal("lazydocker", {
             win = { border = "rounded", width = 0.95, height = 0.92 },
           })

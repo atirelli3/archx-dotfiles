@@ -346,7 +346,12 @@ local function docker_result(r)
       local up = (clean(status):gsub("^Up ", ""))
       rows[#rows + 1] = {
         key = "docker:" .. name,
-        open = function() Snacks.terminal("lazydocker") end,
+        open = function()
+          if vim.fn.executable("lazydocker") ~= 1 then
+            return vim.notify("lazydocker not installed", vim.log.levels.WARN)
+          end
+          Snacks.terminal("lazydocker")
+        end,
         l1 = { icon = "●", icon_hl = "MochiOk", text = clean(name), hl = "MochiText", right = { { fit(up, 14), "MochiMuted" } } },
       }
     end
