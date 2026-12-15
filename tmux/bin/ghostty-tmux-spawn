@@ -1,0 +1,40 @@
+#!/bin/sh
+# ghostty-tmux-spawn — claim a random anime session name and exec into tmux.
+
+set -e
+
+tmux="${TMUX_BIN:-/usr/bin/tmux}"
+
+[ -n "${TMUX:-}" ] && exec "${SHELL:-/bin/sh}"
+
+NAMES="
+levi mikasa eren armin erwin annie reiner
+makima denji power aki reze
+gojo sukuna yuji megumi nobara toji geto maki
+tanjiro nezuko zenitsu inosuke giyu rengoku shinobu
+kaneki touka
+zerotwo hiro
+naruto sasuke kakashi itachi hinata gaara minato madara
+goku vegeta gohan frieza
+luffy zoro nami sanji robin ace shanks
+saitama genos
+gon killua hisoka kurapika
+light lelouch
+edward alphonse
+rem ram emilia subaru
+shinji asuka rei
+spike guts griffith
+ichigo rukia aizen
+anya yor loid
+deku bakugo todoroki
+"
+
+# shellcheck disable=SC2086  # $NAMES word-splitting is intentional (pool → words)
+for name in $(printf '%s\n' $NAMES | shuf); do
+    if sid=$("$tmux" new-session -dP -F '#{session_id}' -s "$name" 2>/dev/null); then
+        "$tmux" set-option -t "$sid" -- @idx "$name" 2>/dev/null || true
+        exec "$tmux" attach-session -t "$sid"
+    fi
+done
+
+exec "$tmux" new-session -A -s "ghostty-$$"

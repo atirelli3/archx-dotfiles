@@ -247,13 +247,19 @@ weather() { curl -s "https://wttr.in/${1:-}?2Fq" ; }
 
 # ── clear override: also drop kitty graphics ─────────────────────
 clear() {
-  printf $'\e_Ga=d\e\\'
+  if [[ -n "${TMUX:-}" ]]; then
+    printf $'\ePtmux;\e\e_Ga=d\e\e\\\e\\'
+  else
+    printf $'\e_Ga=d\e\\'
+  fi
   command clear
 }
 
 # ── fastfetch on shell start (minimal mode) ───────────────
 if [[ $- == *i* ]] && command -v fastfetch >/dev/null && [[ -t 1 ]]; then
-  fastfetch 2>/dev/null
+  if [[ -z $TMUX ]] || [[ "$(tmux display-message -p '#{window_index}.#{pane_index}' 2>/dev/null)" == "1.1" ]]; then
+    fastfetch 2>/dev/null
+  fi
 fi
 
 # ── Cached tool inits (mise, direnv, starship) ────────────

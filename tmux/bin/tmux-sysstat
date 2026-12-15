@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# tmux-sysstat — status-right segment, fixed width: CPU %, RAM used (GiB), network down/up, interface and IPv4.
+P=${ARCHX_PROC:-/proc} S=${ARCHX_SYS:-/sys}
+
+# cpu_ticks — busy and idle jiffies from the aggregate cpu line.
+cpu_ticks() {
+  local _ u n s i w q sq st
+  read -r _ u n s i w q sq st _ <"$P/stat"
+  echo $((u + n + s + q + sq + st)) $((i + w))
+}
+
+# net_bytes — rx and tx byte counters of interface $1.
+net_bytes() { awk -v d="$1:" '$1 == d {print $2, $10}' "$P/net/dev"; }
+
+# rate — bytes in one second as a 9-column KB/s, MB/s or GB/s.
+rate() {
+  LC_ALL=C awk -v b="$1" 'BEGIN{v = b / 1024; split("KB/s MB/s GB/s", u); n = 1
+    while (v >= 999.95 && n < 3) {v /= 1024; n++}
+    printf "%5.1f%s", v, u[n]}'
+}
+
+read -r dev src < <(ip -o -4 route get 1.1.1.1 2>/dev/null |
+  awk '{for (i = 1; i < NF; i++) {if ($i == "dev") d = $(i+1); if ($i == "src") s = $(i+1)}} END{print d, s}')
+
+read -r b1 i1 < <(cpu_ticks)
+[[ -n $dev ]] && read -r r1 t1 < <(net_bytes "$dev")
+sleep 1
+read -r b2 i2 < <(cpu_ticks)
+[[ -n $dev ]] && read -r r2 t2 < <(net_bytes "$dev")
+
+total=$((b2 - b1 + i2 - i1))
+cpu=$((total > 0 ? 100 * (b2 - b1) / total : 0))
+ram=$(LC_ALL=C awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{printf "%4.1f", (t-a)/1048576}' "$P/meminfo")
+printf '░  %3d%%  %sG ░ ' "$cpu" "$ram"
+
+if [[ -z $dev ]]; then
+  printf '#[fg=red]󰖪#[default] offline '
+  exit 0
+fi
+icon=󰌘
+[[ -d $S/class/net/$dev/wireless ]] && icon=󰖩
+printf '#[fg=green]󰛴#[default] %s #[fg=blue]󰛶#[default] %s %s #[dim]%s 󰩟 %s#[nodim] ' \
+  "$(rate $((r2 - r1)))" "$(rate $((t2 - t1)))" "$icon" "$dev" "$src"

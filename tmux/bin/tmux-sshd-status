@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# tmux-sshd-status — status-right segment: is the OpenSSH server up?
+if systemctl is-active --quiet sshd.service 2>/dev/null; then
+  printf '#[fg=green]󰣀 SSH open#[default] '
+else
+  printf '#[fg=red]󰣀 SSH closed#[default] '
+fi
