@@ -1,0 +1,18 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "description": "Current documentation and code examples for libraries, frameworks and CLI tools"
+    },
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp?tools=agent_tools",
+      "headers": {
+        "x-api-key": "!jq -r .exa_api_key \"$PI_CODING_AGENT_DIR/extensions/web-search/auth.json\""
+      },
+      "description": "Deep multi-step web research. Each run is billed: use it only when the user asks for deep research, otherwise use web_search",
+      "exposure": "deferred",
+      "timeout": 300
+    }
+  }
+}

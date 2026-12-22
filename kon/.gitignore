@@ -1,0 +1,20 @@
+node_modules/
+.venv/
+__pycache__/
+
+# Pi runtime state and secrets: only the config below is versioned
+agent/*
+!agent/settings.json
+!agent/mcp.json
+!agent/hermes-memory-config.json
+!agent/agents/
+!agent/extensions/
+auth.json
+
+# Downloaded by setup.sh from amosblomqvist/pi-config, which has no license
+agent/extensions/ask-user-question.ts
+agent/extensions/custom-header.ts
+agent/extensions/prompt-snippets/
+agent/extensions/browser/
+agent/extensions/web-fetch/
+agent/skills/

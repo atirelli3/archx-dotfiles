@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Start Pi with the kon agent directory, from whatever folder you are in.
+set -euo pipefail
+repo="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export PI_CODING_AGENT_DIR="$repo/agent"
+export PI_BROWSER_PROFILE="$PI_CODING_AGENT_DIR/extensions/browser/.profile"
+
+interactive=true
+[[ -t 0 && -t 1 ]] || interactive=false
+for arg in "$@"; do
+	case "$arg" in
+		--) break ;;
+		-p | --print | --mode | -h | --help | -v | --version | --list-models | --export) interactive=false ;;
+	esac
+done
+case "${1:-}" in
+	install | remove | uninstall | update | list | config | auth | mcp) interactive=false ;;
+esac
+
+# Subagents open panes with tmux commands. In a TUIOS pane, TUIOS's own tmux shim answers them.
+# Outside both, an interactive start gets its own tmux session.
+if $interactive; then
+	if [[ -n "${TUIOS_PANE_ID:-}" && "${TERM_PROGRAM:-}" != tmux ]]; then
+		exec tuios tmux-shim -- pi "$@"
+	elif [[ -z "${TMUX:-}" ]]; then
+		exec tmux new-session -e "PI_CODING_AGENT_DIR=$PI_CODING_AGENT_DIR" \
+			-e "PI_BROWSER_PROFILE=$PI_BROWSER_PROFILE" -- pi "$@"
+	fi
+fi
+exec pi "$@"
