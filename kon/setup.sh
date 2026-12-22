@@ -45,7 +45,7 @@ system_install() {
 
 install_system_packages() {
 	local tool missing=()
-	for tool in git tmux jq curl python3 tar; do has "$tool" || missing+=("$tool"); done
+	for tool in git jq curl python3 tar; do has "$tool" || missing+=("$tool"); done
 	[[ ${#missing[@]} -eq 0 ]] || system_install "${missing[@]}"
 }
 
@@ -162,9 +162,7 @@ store_exa_key() {
 }
 
 check_terminal() {
-	if ! grep -qsE '^[^#]*extended-keys' ~/.tmux.conf ~/.config/tmux/tmux.conf; then
-		note "For Shift+Enter in tmux, add to ~/.tmux.conf: set -g extended-keys on"
-	fi
+	has tuios || has tmux || note "Subagents need TUIOS or tmux. Everything else works without them."
 	if has fc-list && [[ "$(fc-list)" != *[Nn]erd* ]]; then
 		note "No Nerd Font found. Install one, or set PI_NERD_FONTS=0 for plain characters."
 	fi

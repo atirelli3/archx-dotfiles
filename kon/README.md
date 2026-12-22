@@ -16,7 +16,7 @@ Linux with apt, dnf or pacman, and macOS with Homebrew.
 
 | Installed | Where |
 |---|---|
-| git, tmux, jq, curl, python3, and libatomic for Node, if missing | system packages, with sudo |
+| git, jq, curl, python3, and libatomic for Node, if missing | system packages, with sudo |
 | Node, if missing or too old | `~/.local/share/kon` |
 | Pi, RTK, uv, yt-dlp | `~/.local/bin` |
 | Pi packages, PDF tools | this folder |
@@ -58,15 +58,19 @@ Keys live in files because subagents run in new panes, which may not see exporte
 | Ponytail level: less code, or off | `/ponytail lite`, `full`, `ultra`, `off` |
 | RTK settings and savings | `/rtk`, `/rtk stats` |
 
-## Subagent panes: TUIOS or tmux
+## Subagent panes
 
-`kon` picks the multiplexer you are in:
+Subagents open in panes of the terminal multiplexer you run `kon` in. Neither one is required for
+the rest of `kon`, and `setup.sh` installs neither.
 
-| Where you run `kon` | Subagents open as |
+| Where you run `kon` | Subagents |
 |---|---|
-| a TUIOS pane | TUIOS panes, through `tuios tmux-shim` |
-| tmux, also inside TUIOS | tmux panes |
-| neither | tmux panes, in a new tmux session |
+| a TUIOS pane | TUIOS panes. tmux does not need to be installed |
+| a tmux session | tmux panes. For Shift+Enter, set `extended-keys on` in tmux |
+| a plain terminal | not available |
+
+The subagents extension only speaks tmux commands, so in TUIOS `kon` starts through
+`tuios tmux-shim`, where TUIOS itself answers them. Messages may still say "tmux".
 
 TUIOS decides where its panes go. With `[agents.permissions] mode = "strict"` in the TUIOS
 config, the pane needs the `read` and `write` grants. Subagents do not work with

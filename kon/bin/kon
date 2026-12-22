@@ -17,14 +17,8 @@ case "${1:-}" in
 	install | remove | uninstall | update | list | config | auth | mcp) interactive=false ;;
 esac
 
-# Subagents open panes with tmux commands. In a TUIOS pane, TUIOS's own tmux shim answers them.
-# Outside both, an interactive start gets its own tmux session.
-if $interactive; then
-	if [[ -n "${TUIOS_PANE_ID:-}" && "${TERM_PROGRAM:-}" != tmux ]]; then
-		exec tuios tmux-shim -- pi "$@"
-	elif [[ -z "${TMUX:-}" ]]; then
-		exec tmux new-session -e "PI_CODING_AGENT_DIR=$PI_CODING_AGENT_DIR" \
-			-e "PI_BROWSER_PROFILE=$PI_BROWSER_PROFILE" -- pi "$@"
-	fi
+# Subagents open panes with tmux commands. In a TUIOS pane TUIOS answers those itself; tmux is not needed.
+if $interactive && [[ -n "${TUIOS_PANE_ID:-}" && "${TERM_PROGRAM:-}" != tmux ]]; then
+	exec tuios tmux-shim -- pi "$@"
 fi
 exec pi "$@"
