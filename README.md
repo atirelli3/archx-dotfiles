@@ -18,7 +18,7 @@ unit's package(s) *and* deploys its config together:
 | `tui_utils/` | fastfetch, btop and superfile configs (the rest of the tui_utils package bundle — eza, bat, lazygit, k9s, etc. — ship with no config of their own) |
 | `vesktop/` | Vesktop (Discord client) settings |
 | `obsidian/` | Vault scaffold content, community/core plugin lists, appearance, and its theme-sync systemd user units |
-| `kon/` | Pi coding agent setup with its own `kon` command. Not an installer unit yet: run `kon/setup.sh`, which needs network access (see [kon/README.md](kon/README.md)) |
+| `pi/` | Pi coding agent setup with its own `kon` command. Not an installer unit yet: run `pi/setup.sh`, which needs network access (see [pi/README.md](pi/README.md)) |
 
 Desktop-wide plumbing that every archx install needs regardless of these
 choices (gtk, qt6ct, fontconfig, environment.d's other files, systemd, noctalia,

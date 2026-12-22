@@ -7,7 +7,7 @@ Dotfiles for a [Pi](https://pi.dev) coding agent. `kon` runs Pi with the config 
 
 ```bash
 git clone https://github.com/atirelli3/archx-dotfiles ~/.archx-dotfiles
-~/.archx-dotfiles/kon/setup.sh
+~/.archx-dotfiles/pi/setup.sh
 ```
 
 `setup.sh` installs what is missing, links `kon` into `~/.local/bin`, asks for your Exa key and
